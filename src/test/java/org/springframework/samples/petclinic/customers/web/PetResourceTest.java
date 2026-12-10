@@ -49,7 +49,7 @@ class PetResourceTest {
 
         Pet pet = setupPet();
 
-        given(petRepository.findById(2)).willReturn(Optional.of(pet));
+        given(petRepository.findById(2L)).willReturn(Optional.of(pet));
 
 
         mvc.perform(get("/owners/2/pets/2").accept(MediaType.APPLICATION_JSON))
@@ -61,8 +61,21 @@ class PetResourceTest {
     }
 
     @Test
+    void shouldGetAPetWithIdAboveIntRange() throws Exception {
+        Pet pet = setupPet();
+        pet.setId(3000000001L);
+
+        given(petRepository.findById(3000000001L)).willReturn(Optional.of(pet));
+
+        mvc.perform(get("/owners/2/pets/3000000001").accept(MediaType.APPLICATION_JSON))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.id").value(3000000001L))
+            .andExpect(jsonPath("$.name").value("Basil"));
+    }
+
+    @Test
     void shouldReturnNotFoundWhenPetDoesNotExist() throws Exception {
-        given(petRepository.findById(99)).willReturn(Optional.empty());
+        given(petRepository.findById(99L)).willReturn(Optional.empty());
 
         mvc.perform(get("/owners/2/pets/99").accept(MediaType.APPLICATION_JSON))
             .andExpect(status().isNotFound());
@@ -97,7 +110,7 @@ class PetResourceTest {
     @Test
     void shouldUpdatePetUsingPathIdWithoutBodyId() throws Exception {
         Pet pet = setupPet();
-        given(petRepository.findById(2)).willReturn(Optional.of(pet));
+        given(petRepository.findById(2L)).willReturn(Optional.of(pet));
         given(petRepository.findPetTypeById(6)).willReturn(Optional.of(pet.getType()));
 
         mvc.perform(put("/owners/2/pets/2")
@@ -107,15 +120,15 @@ class PetResourceTest {
                     """))
             .andExpect(status().isNoContent());
 
-        verify(petRepository).findById(2);
+        verify(petRepository).findById(2L);
         verify(petRepository).save(pet);
-        assertThat(pet.getId()).isEqualTo(2);
+        assertThat(pet.getId()).isEqualTo(2L);
         assertThat(pet.getName()).isEqualTo("Updated");
     }
 
     @Test
     void shouldReturnNotFoundWhenUpdatingNonexistentPathPet() throws Exception {
-        given(petRepository.findById(99)).willReturn(Optional.empty());
+        given(petRepository.findById(99L)).willReturn(Optional.empty());
 
         mvc.perform(put("/owners/2/pets/99")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -124,7 +137,7 @@ class PetResourceTest {
                     """))
             .andExpect(status().isNotFound());
 
-        verify(petRepository).findById(99);
+        verify(petRepository).findById(99L);
         verify(petRepository, never()).save(any(Pet.class));
     }
 
@@ -153,7 +166,7 @@ class PetResourceTest {
         Pet pet = new Pet();
 
         pet.setName("Basil");
-        pet.setId(2);
+        pet.setId(2L);
 
         PetType petType = new PetType();
         petType.setId(6);

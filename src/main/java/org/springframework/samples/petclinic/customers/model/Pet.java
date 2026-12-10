@@ -36,7 +36,7 @@ import java.util.Objects;
 public class Pet {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Integer id;
+    private Long id;
 
     @Column(name = "name")
     private String name;
@@ -66,7 +66,7 @@ public class Pet {
             .toString();
     }
 
-    public Integer getId() {
+    public Long getId() {
         return this.id;
     }
 
@@ -86,7 +86,7 @@ public class Pet {
         return this.owner;
     }
 
-    public void setId(Integer id) {
+    public void setId(Long id) {
         this.id = id;
     }
 
