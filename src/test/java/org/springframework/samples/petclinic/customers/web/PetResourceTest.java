@@ -49,7 +49,7 @@ class PetResourceTest {
 
         Pet pet = setupPet();
 
-        given(petRepository.findById(2)).willReturn(Optional.of(pet));
+        given(petRepository.findById(2L)).willReturn(Optional.of(pet));
 
 
         mvc.perform(get("/owners/2/pets/2").accept(MediaType.APPLICATION_JSON))
@@ -62,7 +62,7 @@ class PetResourceTest {
 
     @Test
     void shouldReturnNotFoundWhenPetDoesNotExist() throws Exception {
-        given(petRepository.findById(99)).willReturn(Optional.empty());
+        given(petRepository.findById(99L)).willReturn(Optional.empty());
 
         mvc.perform(get("/owners/2/pets/99").accept(MediaType.APPLICATION_JSON))
             .andExpect(status().isNotFound());
@@ -97,7 +97,7 @@ class PetResourceTest {
     @Test
     void shouldUpdatePetUsingPathIdWithoutBodyId() throws Exception {
         Pet pet = setupPet();
-        given(petRepository.findById(2)).willReturn(Optional.of(pet));
+        given(petRepository.findById(2L)).willReturn(Optional.of(pet));
         given(petRepository.findPetTypeById(6)).willReturn(Optional.of(pet.getType()));
 
         mvc.perform(put("/owners/2/pets/2")
@@ -107,7 +107,7 @@ class PetResourceTest {
                     """))
             .andExpect(status().isNoContent());
 
-        verify(petRepository).findById(2);
+        verify(petRepository).findById(2L);
         verify(petRepository).save(pet);
         assertThat(pet.getId()).isEqualTo(2);
         assertThat(pet.getName()).isEqualTo("Updated");
@@ -115,7 +115,7 @@ class PetResourceTest {
 
     @Test
     void shouldReturnNotFoundWhenUpdatingNonexistentPathPet() throws Exception {
-        given(petRepository.findById(99)).willReturn(Optional.empty());
+        given(petRepository.findById(99L)).willReturn(Optional.empty());
 
         mvc.perform(put("/owners/2/pets/99")
                 .contentType(MediaType.APPLICATION_JSON)
@@ -124,7 +124,7 @@ class PetResourceTest {
                     """))
             .andExpect(status().isNotFound());
 
-        verify(petRepository).findById(99);
+        verify(petRepository).findById(99L);
         verify(petRepository, never()).save(any(Pet.class));
     }
 
@@ -153,7 +153,7 @@ class PetResourceTest {
         Pet pet = new Pet();
 
         pet.setName("Basil");
-        pet.setId(2);
+        pet.setId(2L);
 
         PetType petType = new PetType();
         petType.setId(6);

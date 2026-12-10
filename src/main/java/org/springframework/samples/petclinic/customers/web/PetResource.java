@@ -69,7 +69,7 @@ class PetResource {
     @PutMapping("/owners/*/pets/{petId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void processUpdateForm(@Valid @RequestBody PetRequest petRequest,
-                                  @PathVariable("petId") @Min(1) int petId) {
+                                  @PathVariable("petId") @Min(1) long petId) {
         Pet pet = findPetById(petId);
         save(pet, petRequest);
     }
@@ -87,13 +87,13 @@ class PetResource {
     }
 
     @GetMapping("owners/*/pets/{petId}")
-    public PetDetails findPet(@PathVariable("petId") int petId) {
+    public PetDetails findPet(@PathVariable("petId") long petId) {
         Pet pet = findPetById(petId);
         return new PetDetails(pet);
     }
 
 
-    private Pet findPetById(int petId) {
+    private Pet findPetById(long petId) {
         return petRepository.findById(petId)
             .orElseThrow(() -> new ResourceNotFoundException("Pet " + petId + " not found"));
     }
